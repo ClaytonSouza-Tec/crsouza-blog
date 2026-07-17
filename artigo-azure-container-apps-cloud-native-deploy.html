@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deploy cloud-native apps using Azure Container Apps | Clayton Rodrigues Souza</title>
+    <link rel="icon" type="image/png" href="imagens/icontinho.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  </head>
+  <body data-page="artigo">
+    <header class="site-header">
+      <div class="container header-top">
+        <h1>Clayton Rodrigues Souza</h1>
+        <p>Cloud Solutions Architect | DevOps | SRE | Technical Account Manager</p>
+      </div>
+      <div class="nav-wrapper">
+        <div class="container nav-bar">
+          <nav>
+            <a href="index.html">Início</a>
+            <a href="sobre.html">Sobre mim</a>
+            <a href="tinho.html">Sobre o Tinho</a>
+            <a href="eventos.html">Eventos</a>
+            <a href="dicas.html">Dicas</a>
+            <a href="timeline.html">Timeline</a>
+          </nav>
+          <div class="search-box">
+            <input type="search" id="globalSearch" placeholder="Buscar no blog" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container artigo-layout">
+      <div class="artigo-header">
+        <a href="index.html" class="artigo-voltar"><i class="fas fa-arrow-left"></i> Voltar ao início</a>
+        <div class="artigo-meta">
+          <span class="artigo-tag-source azure-source"><i class="fab fa-microsoft"></i> Azure</span>
+          <span class="artigo-data">17 julho, 2026</span>
+          <span class="artigo-leitura"><i class="fas fa-clock"></i> 12 min de leitura</span>
+        </div>
+        <h1>Deploy cloud-native apps using Azure Container Apps</h1>
+        <p class="artigo-subtitulo">Guia completo, do zero ao ambiente produtivo, para publicar aplicações cloud-native com escalabilidade, segurança e CI/CD no Azure Container Apps.</p>
+      </div>
+
+      <img src="imagens/artigo/artigoAzureContainerApps.webp" alt="Deploy cloud-native com Azure Container Apps" class="artigo-imagem" />
+
+      <div class="artigo-conteudo">
+        <h2>Para quem é este guia?</h2>
+        <p>Este conteúdo foi escrito para profissionais de TI de nível júnior a sênior. Se você está começando, vai encontrar um passo a passo claro com decisões explicadas. Se já atua com arquitetura, DevOps ou SRE, vai encontrar práticas de segurança, observabilidade, revisões e governança que fazem diferença em produção.</p>
+
+        <h2>O que é Azure Container Apps (ACA)?</h2>
+        <p>Azure Container Apps é uma plataforma serverless para executar containers sem precisar administrar cluster Kubernetes. Você foca na aplicação, enquanto o Azure cuida da infraestrutura, escala automática e componentes gerenciados.</p>
+        <p>Na prática, ACA é excelente para APIs, workers, microsserviços e jobs orientados a eventos, com integração nativa a Dapr, KEDA e Azure Monitor.</p>
+
+        <h2>Pré-requisitos</h2>
+        <ul>
+          <li>Subscription Azure ativa</li>
+          <li>Permissão para criar Resource Group, Azure Container Registry (ACR), Log Analytics e ACA</li>
+          <li>Azure CLI instalada e autenticada com <code>az login</code></li>
+          <li>Imagem da aplicação pronta (Dockerfile) ou projeto de exemplo</li>
+          <li>Noções básicas de CI/CD e Git</li>
+        </ul>
+
+        <h2>Visão de arquitetura recomendada</h2>
+        <ul>
+          <li><strong>Azure Container Registry (ACR):</strong> armazenamento privado das imagens</li>
+          <li><strong>Container Apps Environment:</strong> ambiente lógico dos apps</li>
+          <li><strong>Container App:</strong> sua aplicação executando em revisão controlada</li>
+          <li><strong>Log Analytics:</strong> logs, métricas e diagnóstico</li>
+          <li><strong>Managed Identity + RBAC:</strong> acesso seguro ao ACR sem segredo fixo</li>
+        </ul>
+
+        <h2>Passo 1: Criar base de recursos no Azure</h2>
+        <p>Comece criando Resource Group e Log Analytics Workspace para observabilidade central.</p>
+        <ul>
+          <li><code>az group create --name rg-aca-lab --location eastus</code></li>
+          <li><code>az monitor log-analytics workspace create --resource-group rg-aca-lab --workspace-name log-aca-lab</code></li>
+        </ul>
+        <p>Dica para equipes: padronize naming e tags desde o início (ambiente, aplicação, owner, centro de custo).</p>
+
+        <h2>Passo 2: Criar o Azure Container Registry (ACR)</h2>
+        <p>O ACR será o repositório privado da sua imagem.</p>
+        <ul>
+          <li><code>az acr create --resource-group rg-aca-lab --name acracalab001 --sku Basic --admin-enabled false</code></li>
+          <li><code>az acr login --name acracalab001</code></li>
+        </ul>
+        <p>Para ambientes corporativos, mantenha <code>admin-enabled false</code> e use identidade gerenciada com RBAC.</p>
+
+        <h2>Passo 3: Build e push da imagem</h2>
+        <p>Com Docker local:</p>
+        <ul>
+          <li><code>docker build -t acracalab001.azurecr.io/app-cloud-native:v1 .</code></li>
+          <li><code>docker push acracalab001.azurecr.io/app-cloud-native:v1</code></li>
+        </ul>
+        <p>Sem Docker local, você pode usar build remoto no Azure com ACR Tasks.</p>
+
+        <h2>Passo 4: Criar o Container Apps Environment</h2>
+        <p>Esse ambiente agrupa apps, políticas e telemetria.</p>
+        <ul>
+          <li><code>az containerapp env create --name aca-env-lab --resource-group rg-aca-lab --location eastus --logs-workspace-id &lt;workspace-id&gt; --logs-workspace-key &lt;workspace-key&gt;</code></li>
+        </ul>
+        <p>Você obtém o <code>workspace-id</code> e <code>workspace-key</code> pelo Log Analytics criado no passo 1.</p>
+
+        <h2>Passo 5: Criar a Container App com ingress público</h2>
+        <p>Agora vamos publicar a aplicação e expor HTTP externo.</p>
+        <ul>
+          <li><code>az containerapp create --name app-cloud-native --resource-group rg-aca-lab --environment aca-env-lab --image acracalab001.azurecr.io/app-cloud-native:v1 --target-port 8080 --ingress external --min-replicas 1 --max-replicas 3</code></li>
+        </ul>
+        <p>Esse comando já entrega uma URL pública para teste funcional.</p>
+
+        <h2>Passo 6: Conexão segura entre ACA e ACR</h2>
+        <p>Uma habilidade essencial avaliada em labs da Microsoft é configurar acesso seguro entre registro e app. O caminho mais recomendado é:</p>
+        <ol>
+          <li>Ativar identidade gerenciada na Container App</li>
+          <li>Conceder papel <code>AcrPull</code> no ACR para essa identidade</li>
+          <li>Atualizar configuração da app para usar identidade ao buscar imagem</li>
+        </ol>
+        <p>Assim você evita usuário/senha no pipeline e reduz risco operacional.</p>
+
+        <h2>Passo 7: Escalabilidade automática com regras KEDA</h2>
+        <p>ACA escala por HTTP, CPU, memória e eventos (Service Bus, Queue, Kafka etc.). Exemplo de estratégia:</p>
+        <ul>
+          <li><strong>Min replicas:</strong> 0 em ambientes não críticos para reduzir custo</li>
+          <li><strong>Max replicas:</strong> limite compatível com budget e carga esperada</li>
+          <li><strong>Regra HTTP:</strong> escalar quando concorrência ultrapassar limiar definido</li>
+        </ul>
+        <p>Para workloads event-driven, use gatilhos de fila para escalar apenas quando houver mensagem.</p>
+
+        <h2>Passo 8: Revisões e divisão de tráfego sem downtime</h2>
+        <p>Revisions permitem implantar novas versões com segurança:</p>
+        <ul>
+          <li>Publica nova revisão com imagem <code>v2</code></li>
+          <li>Direciona 10% do tráfego para canary</li>
+          <li>Monitora erros e latência</li>
+          <li>Avança para 50% e depois 100% se estável</li>
+        </ul>
+        <p>Se algo falhar, basta retornar o tráfego para a revisão anterior sem rollback complexo de infraestrutura.</p>
+
+        <h2>Passo 9: CI/CD com Azure Pipelines</h2>
+        <p>No pipeline, o fluxo recomendado é:</p>
+        <ol>
+          <li>Checkout + testes</li>
+          <li>Build da imagem e push para ACR</li>
+          <li>Deploy para ACA atualizando a revisão</li>
+          <li>Smoke test pós-deploy</li>
+        </ol>
+        <p>Para produção, adicione gates de aprovação, análise de vulnerabilidade da imagem e política de branch protection.</p>
+
+        <h2>Observabilidade e troubleshooting</h2>
+        <ul>
+          <li>Habilite Application Insights para telemetria de aplicação</li>
+          <li>Centralize logs no Log Analytics</li>
+          <li>Crie alertas para erro 5xx, saturação de CPU e reinício de container</li>
+          <li>Inclua correlação por <code>trace-id</code> para depuração entre microsserviços</li>
+        </ul>
+
+        <h2>Boas práticas de segurança para times de TI</h2>
+        <ul>
+          <li>Use Managed Identity para acesso a ACR, Key Vault e outros serviços</li>
+          <li>Evite segredos hardcoded; prefira secret references</li>
+          <li>Ative scan de imagem no pipeline</li>
+          <li>Restrinja ingress quando possível (interno, WAF, ou API Management)</li>
+          <li>Adote RBAC de menor privilégio por ambiente</li>
+        </ul>
+
+        <h2>Checklist rápido (júnior a sênior)</h2>
+        <ol>
+          <li>Imagem publicada no ACR com versionamento consistente</li>
+          <li>Container App criada com limites de escala e recursos</li>
+          <li>Conexão segura ACA -> ACR via identidade gerenciada</li>
+          <li>Pipeline CI/CD validando build, deploy e smoke test</li>
+          <li>Revisões com estratégia canary e rollback validado</li>
+          <li>Observabilidade e alertas ativos em produção</li>
+        </ol>
+
+        <h2>Conclusão</h2>
+        <p>Deploy cloud-native com Azure Container Apps é um caminho moderno para entregar software com agilidade e robustez. Você reduz esforço operacional, ganha escala elástica e habilita deploy seguro com revisões. Para quem está iniciando, siga este roteiro em um lab. Para quem já atua em produção, evolua com governança, segurança e automação completa do ciclo de entrega.</p>
+        <p>Base de estudo: <a href="https://learn.microsoft.com/en-us/credentials/applied-skills/deploy-cloud-native-apps-using-azure-container-apps/" target="_blank" rel="noopener noreferrer">Microsoft Applied Skills - Deploy cloud-native apps using Azure Container Apps</a>.</p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-icons">
+        <a href="https://www.linkedin.com/in/clayton-rodrigues-souza-5276b875/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+        <a href="https://learn.microsoft.com/pt-br/users/claytonrodriguessouza-7987/transcript/vnmmpfr9m6xo0mg" target="_blank" rel="noopener noreferrer" aria-label="Microsoft Learn"><i class="fab fa-microsoft"></i></a>
+        <a href="https://www.udemy.com/user/clayton-souza-4/" target="_blank" rel="noopener noreferrer" aria-label="Udemy"><i class="fas fa-graduation-cap"></i></a>
+        <a href="https://www.instagram.com/techtinhoofc?utm_source=qr&igsh=ZGpzMTl0cmg1eXRq" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.credly.com/users/clayton-souza" target="_blank" rel="noopener noreferrer" aria-label="Credly"><i class="fas fa-certificate"></i></a>
+        <a href="https://www.youtube.com/@TechTinhoOFC" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://github.com/ClaytonSouza-Tec" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+      </div>
+      <p class="footer-credit">Developed by CRSouza &copy; 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

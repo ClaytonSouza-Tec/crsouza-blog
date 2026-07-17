@@ -166,62 +166,44 @@ Com GitHub Actions, você automatiza repetições e ganha tempo para focar no qu
   },
   {
     id: "news-blog-002",
-    title: "Boas práticas com Git: branches, commits e pull requests",
-    content: `Git é a ferramenta fundamental para qualquer desenvolvedor. Neste guia, vou compartilhar as boas práticas que aprendi ao trabalhar em projetos reais e scale.
+    title: "Deploy cloud-native apps using Azure Container Apps",
+    content: `Azure Container Apps acelera o deploy de aplicações cloud-native sem exigir administração de cluster Kubernetes.
 
-## Estratégia de Branching
+## O que você aprende neste guia
 
-A escolha de como organizar suas branches é crucial para manter o repositório limpo:
+- Criar uma base segura com Resource Group, Log Analytics e ACR
+- Publicar imagem de container com versionamento
+- Implantar app no Azure Container Apps com ingress HTTP
+- Configurar conexão segura ACA -> ACR com Managed Identity
+- Escalar com regras de autoscaling e eventos
+- Gerenciar revisões e tráfego canary sem downtime
+- Estruturar CI/CD com Azure Pipelines
 
-**Git Flow** (para projetos com releases)
-- main: código em produção
-- develop: desenvolvimento contínuo
-- feature/: novas funcionalidades
-- hotfix/: correções urgentes
-- release/: preparação de releases
+## Passos práticos
 
-**Trunk-Based Development** (para continuous deployment)
-- main: único branch principal
-- feature branches curtas (< 1 dia)
-- Deploy contínuo da main
+1. Crie os recursos base no Azure
+2. Faça build e push da imagem para o ACR
+3. Crie o Container Apps Environment
+4. Publique a aplicação no ACA
+5. Configure escala automática e limites de réplicas
+6. Ative revisões para rollout progressivo
+7. Monitore logs, métricas e erros com Azure Monitor
 
-## Commits semânticos
+## Boas práticas para produção
 
-Mensagens de commit claras facilitam a história do projeto:
-- feat: nova funcionalidade
-- fix: correção de bug
-- docs: documentação
-- style: formatação, sem mudança lógica
-- refactor: refatoração sem novas features
-- test: adição ou atualização de testes
-- chore: atualização de dependências
+- Use RBAC de menor privilégio
+- Evite segredos hardcoded
+- Adicione validações e testes no pipeline
+- Planeje rollback com revisões ativas
+- Defina alertas operacionais desde o primeiro deploy
 
-Exemplo: "feat: adicionar autenticação via OAuth"
-
-## Pull Requests eficazes
-
-Pull Requests são onde o conhecimento é compartilhado:
-- Escopo pequeno e focado
-- Descrição clara do que foi feito
-- Checklist antes de enviar
-- Pelo menos 1 revisor
-- Testes passando antes do merge
-
-## Dicas essenciais
-
-1. Faça rebase antes de mergear
-2. Use squash para commits pequenos
-3. Delete branches obsoletos
-4. Mantenha histórico limpo
-5. Documente decisões importantes
-
-Um bom fluxo Git melhora a colaboração e reduz bugs em produção!`,
-    excerpt: "Descubra as melhores práticas de Git para um desenvolvimento colaborativo e organizado.",
-    date: "2026-03-20T10:00:00Z",
+Esse modelo atende times de TI de júnior a sênior que querem entrega rápida com governança e confiabilidade.`,
+    excerpt: "Passo a passo completo para deploy cloud-native no Azure Container Apps com segurança, escala e CI/CD.",
+    date: "2026-07-17T10:00:00Z",
     source: "Blog",
-    image: "imagens/card3.png",
-    tags: "git, github, versionamento, devops, colabolação, boas práticas",
-    url: "artigo-git-boas-praticas-versionamento.html",
+    image: "imagens/artigo/artigoindexazul.png",
+    tags: "azure, container apps, cloud native, acr, ci/cd, pipelines, devops",
+    url: "artigo-azure-container-apps-cloud-native-deploy.html",
     featured: false
   },
   {
