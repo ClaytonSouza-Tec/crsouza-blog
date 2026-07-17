@@ -2,6 +2,11 @@
 
 Blog pessoal com frontend estatico e backend Node.js no Azure, com persistencia em Azure Table Storage e envio de e-mail via Azure Communication Services.
 
+🌐 Acesso publico
+Projeto publicado em:
+
+https://blog.crsouzatech.com.br/
+
 ## Sumario
 
 1. Visao geral
