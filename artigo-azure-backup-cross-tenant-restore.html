@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cross-tenant restore no Azure Backup: recuperação entre tenants | Clayton Rodrigues Souza</title>
+    <link rel="icon" type="image/png" href="imagens/icontinho.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  </head>
+  <body data-page="artigo">
+    <header class="site-header">
+      <div class="container header-top">
+        <h1>Clayton Rodrigues Souza</h1>
+        <p>Cloud Solutions Architect | DevOps | SRE | Technical Account Manager</p>
+      </div>
+      <div class="nav-wrapper">
+        <div class="container nav-bar">
+          <nav>
+            <a href="index.html">Início</a>
+            <a href="sobre.html">Sobre mim</a>
+            <a href="tinho.html">Sobre o Tinho</a>
+            <a href="eventos.html">Eventos</a>
+            <a href="dicas.html">Dicas</a>
+            <a href="timeline.html">Timeline</a>
+          </nav>
+          <div class="search-box">
+            <input type="search" id="globalSearch" placeholder="Buscar no blog" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container artigo-layout">
+      <div class="artigo-header">
+        <a href="index.html" class="artigo-voltar"><i class="fas fa-arrow-left"></i> Voltar ao início</a>
+        <div class="artigo-meta">
+          <span class="artigo-tag-source azure-source"><i class="fab fa-microsoft"></i> Azure Backup</span>
+          <span class="artigo-data">7 dezembro, 2026</span>
+          <span class="artigo-leitura"><i class="fas fa-clock"></i> 8 min de leitura</span>
+        </div>
+        <h1>Cross-tenant restore no Azure Backup: recuperação entre tenants</h1>
+        <p class="artigo-subtitulo">Como preparar um mapeamento entre cofres do Azure Backup em tenants Microsoft Entra diferentes e recuperar dados em um ambiente de destino.</p>
+      </div>
+
+      <img src="imagens/artigo/artigo-cross-tenant-topology.png" alt="Topologia de recuperação do Azure Backup entre tenants de origem e destino" class="artigo-imagem" />
+
+      <div class="artigo-conteudo">
+        <h2>O que é o Cross-tenant restore?</h2>
+        <p>O Cross-tenant restore (CTR) permite recuperar dados de backup de um tenant Microsoft Entra em outro. Para isso, é criado um mapeamento entre o cofre de origem e um cofre de destino. Depois, operadores autorizados usam o cofre de destino para localizar os itens protegidos, escolher um ponto de recuperação e iniciar a restauração.</p>
+        <p>Esse recurso pode apoiar cenários como perda de acesso ao tenant de origem, recuperação em um tenant isolado após um incidente de segurança, consolidação de tenants e planejamento de recuperação de desastres. A documentação da Microsoft informa que o CTR está em <strong>prévia</strong>; avalie os termos e limitações de preview antes de adotá-lo em produção.</p>
+
+        <h2>Como o fluxo funciona</h2>
+        <ol>
+          <li>Enquanto ainda há acesso aos dois tenants, um responsável cria e valida o mapeamento entre os cofres.</li>
+          <li>O cofre de destino, protegido por um Resource Guard, passa a apresentar os itens mapeados da origem.</li>
+          <li>Um operador autorizado seleciona um item e um ponto de recuperação e inicia a restauração no tenant de destino.</li>
+        </ol>
+        <p>O mapeamento precisa ser preparado antes de um incidente que possa bloquear o acesso ao tenant de origem. Com um mapeamento válido, a restauração é iniciada pelo lado do destino e não exige que o operador entre no tenant de origem.</p>
+
+        <h2>Pré-requisitos e permissões</h2>
+        <ul>
+          <li>Existir um ponto de recuperação <strong>vaulted</strong> para uma carga de trabalho suportada. Pontos de recuperação somente em snapshot não são elegíveis.</li>
+          <li>Os cofres de origem e de destino devem estar na mesma região.</li>
+          <li>O cofre de destino deve estar associado a um Resource Guard com a operação crítica de cross-tenant restore habilitada.</li>
+          <li>O responsável pelo mapeamento precisa de <strong>Backup Contributor</strong> no cofre de origem, <strong>CTR Creator</strong> no cofre de destino e <strong>Backup MUA Operator</strong> ou superior no Resource Guard.</li>
+          <li>Para consultar e administrar mapeamentos e iniciar restaurações, o operador precisa das funções <strong>CTR Contributor</strong> e <strong>Backup Contributor</strong> no cofre de destino, além de <strong>Backup MUA Operator</strong> ou superior no Resource Guard.</li>
+        </ul>
+        <p>As permissões são atribuídas em escopos diferentes, então confirme o escopo exato de cada função antes de começar. A documentação também descreve a possibilidade de usar temporariamente um usuário convidado do tenant de origem como criador do mapeamento.</p>
+
+        <h2>Configurar e validar o mapeamento</h2>
+        <ol>
+          <li>No tenant de origem, abra o cofre e acesse <strong>Properties</strong> &gt; <strong>Cyber recovery settings</strong> &gt; <strong>Cross Tenant Restore (Preview)</strong> &gt; <strong>View details</strong>.</li>
+          <li>Selecione <strong>Configure</strong>, informe um nome para o mapeamento e escolha o tenant e o cofre de destino.</li>
+          <li>Valide a configuração e conclua em <strong>Review + configure</strong> e <strong>Configure Mapping</strong>. Autorize a operação no Resource Guard quando solicitado.</li>
+          <li>No tenant de destino, valide o estado do mapeamento em <strong>Properties</strong> &gt; <strong>Cross Tenant Restore</strong> &gt; <strong>View details</strong> &gt; <strong>View Mapped Items</strong>. Também é possível consultar <strong>Backup items</strong> &gt; <strong>Cross Tenant mapped vaults</strong>.</li>
+        </ol>
+        <p>Os detalhes do mapeamento são consultados no cofre de destino. O acesso ao cofre de origem, por si só, não permite enumerar os cofres do tenant de destino por meio do mapeamento.</p>
+
+        <h2>Restaurar dados no tenant de destino</h2>
+        <ol>
+          <li>No tenant de destino, abra o cofre e vá a <strong>Backup items</strong> &gt; <strong>Cross Tenant mapped vaults</strong>.</li>
+          <li>Selecione o cofre mapeado, encontre o item e escolha <strong>Restore</strong>.</li>
+          <li>Escolha um ponto de recuperação e configure as opções de restauração para o tenant de destino.</li>
+          <li>Inicie a operação e acompanhe o andamento em <strong>Backup jobs</strong>.</li>
+        </ol>
+        <p>O CTR oferece restauração para um <strong>local alternativo</strong>; não é uma restauração no local original. A disponibilidade de opções e restrições também varia por carga de trabalho.</p>
+
+        <h2>Limitações que precisam entrar no planejamento</h2>
+        <ul>
+          <li>Somente pontos de recuperação em cofre podem ser usados, e o item protegido e o cofre de origem precisam continuar existindo durante a restauração.</li>
+          <li>Algumas combinações de carga de trabalho e tipo de cofre têm restrições adicionais. Por exemplo, VMs confidenciais, VMs com Azure Disk Encryption e pontos de recuperação em camada de arquivo não são suportados para Azure Virtual Machines em Recovery Services vault.</li>
+          <li>Para Backup vault, a disponibilidade regional é limitada às regiões listadas pela Microsoft para o recurso; confirme a região e a carga de trabalho na documentação atual antes de desenhar a arquitetura.</li>
+          <li>Enquanto houver um mapeamento, não é possível excluir o cofre de origem, o cofre de destino nem os itens protegidos na origem. Remova o mapeamento antes dessas operações.</li>
+        </ul>
+
+        <h2>Boas práticas para recuperação entre tenants</h2>
+        <ul>
+          <li>Configure e teste o mapeamento como parte do plano de recuperação, enquanto o acesso aos dois tenants está disponível.</li>
+          <li>Use um tenant de destino controlado e protegido, com Resource Guard e autorização multifator operacional.</li>
+          <li>Documente responsáveis, escopos de RBAC, cofres mapeados e procedimento de restauração para cada carga de trabalho.</li>
+          <li>Revise as funções temporárias após a configuração e remova atribuições que não sejam mais necessárias.</li>
+          <li>Valide as limitações específicas do workload e os custos dos recursos restaurados; o cofre vazio de destino não elimina os custos da infraestrutura recuperada.</li>
+        </ul>
+
+        <h2>Conclusão</h2>
+        <p>O Cross-tenant restore amplia as opções de recuperação do Azure Backup para cenários em que os dados precisam ser restaurados em outro tenant. Seu valor depende de preparação antecipada: mapeamento validado, permissões bem delimitadas, proteção por Resource Guard e um destino alternativo testado. Como o recurso está em prévia e possui limitações por região e carga de trabalho, consulte a documentação oficial antes de incorporá-lo ao runbook de produção.</p>
+
+        <h2>Referências</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/azure/backup/cross-tenant-restore-overview" target="_blank" rel="noopener noreferrer">Visão geral do Cross-tenant restore para Azure Backup</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/backup/tutorial-cross-tenant-restore" target="_blank" rel="noopener noreferrer">Tutorial: configurar e usar o Cross-tenant restore</a></li>
+        </ul>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-icons">
+        <a href="https://www.linkedin.com/in/clayton-rodrigues-souza-5276b875/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+        <a href="https://learn.microsoft.com/pt-br/users/claytonrodriguessouza-7987/transcript/vnmmpfr9m6xo0mg" target="_blank" rel="noopener noreferrer" aria-label="Microsoft Learn"><i class="fab fa-microsoft"></i></a>
+        <a href="https://www.udemy.com/user/clayton-souza-4/" target="_blank" rel="noopener noreferrer" aria-label="Udemy"><i class="fas fa-graduation-cap"></i></a>
+        <a href="https://www.instagram.com/techtinhoofc?utm_source=qr&igsh=ZGpzMTl0cmg1eXRq" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.credly.com/users/clayton-souza" target="_blank" rel="noopener noreferrer" aria-label="Credly"><i class="fas fa-certificate"></i></a>
+        <a href="https://www.youtube.com/@TechTinhoOFC" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://github.com/ClaytonSouza-Tec" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+      </div>
+      <p class="footer-credit">Developed by CRSouza &copy; 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
