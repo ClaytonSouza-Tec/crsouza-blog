@@ -139,27 +139,53 @@
         </section>
       </div>
 
-      <section id="interacao" class="form-section" aria-label="Inscrição e comentários">
-        <h2>Inscreva-se para receber novidades</h2>
-        <form id="commentForm" class="comment-form" novalidate>
-          <div class="field">
-            <label for="name">Nome</label>
-            <input id="name" name="name" type="text" required />
-            <button type="button" id="subscribeButton" class="subscribe-button">Enviar inscrição</button>
+      <div id="interacao" class="interaction-grid" aria-label="Participe do blog">
+        <section class="form-section interaction-card subscription-card" aria-labelledby="subscriptionTitle">
+          <div class="interaction-card-heading">
+            <span class="interaction-card-icon" aria-hidden="true"><i class="fas fa-envelope-open-text"></i></span>
+            <div>
+              <p class="interaction-eyebrow">Newsletter</p>
+              <h2 id="subscriptionTitle">Receba novidades</h2>
+            </div>
           </div>
-          <div class="field">
-            <label for="email">E-mail</label>
-            <input id="email" name="email" type="email" />
+          <p id="subscriptionDescription" class="interaction-description">Inscreva-se com seu nome e e-mail para receber atualizações do blog.</p>
+          <form id="subscriptionForm" class="comment-form subscription-form" novalidate>
+            <div class="field">
+              <label for="name">Seu nome</label>
+              <input id="name" name="name" type="text" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="email">Seu e-mail</label>
+              <input id="email" name="email" type="email" autocomplete="email" required />
+            </div>
+            <button type="submit" id="subscribeButton" class="subscribe-button" aria-describedby="subscriptionDescription">Fazer inscrição</button>
+          </form>
+          <p id="subscriptionMessage" class="form-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="form-section interaction-card feedback-card" aria-labelledby="commentTitle">
+          <div class="interaction-card-heading">
+            <span class="interaction-card-icon" aria-hidden="true"><i class="fas fa-comments"></i></span>
+            <div>
+              <p class="interaction-eyebrow">Comunidade</p>
+              <h2 id="commentTitle">Compartilhe ideias e elogios</h2>
+            </div>
           </div>
-          <h2 class="full-width">Compartilhe ideias e elogios <a href="dicas.html">(Visualize em Dicas)</a></h2>
-          <div class="field full-width">
-            <label for="comment">Comentário</label>
-            <textarea id="comment" name="comment" rows="4" required></textarea>
-          </div>
-          <button type="submit">Enviar comentário</button>
-        </form>
-        <p id="formMessage" class="form-message" aria-live="polite"></p>
-      </section>
+          <p class="interaction-description">Envie um comentário, sugestão ou elogio. <a href="dicas.html">Veja os comentários em Dicas.</a></p>
+          <form id="commentForm" class="comment-form comment-only-form" novalidate>
+            <div class="field">
+              <label for="commentName">Seu nome</label>
+              <input id="commentName" name="name" type="text" autocomplete="name" required />
+            </div>
+            <div class="field full-width">
+              <label for="comment">Seu comentário</label>
+              <textarea id="comment" name="comment" rows="4" required></textarea>
+            </div>
+            <button type="submit">Enviar comentário</button>
+          </form>
+          <p id="commentMessage" class="form-message" role="status" aria-live="polite"></p>
+        </section>
+      </div>
 
       <section class="info-grid promo-news-grid" aria-label="Notícias e canais oficiais">
         <article class="info-card promo-card promo-udemy searchable-item" data-tags="udemy simulados cursos">

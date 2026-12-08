@@ -200,7 +200,7 @@ function initCommentForm() {
     return;
   }
 
-  const message = document.getElementById("formMessage");
+  const message = document.getElementById("commentMessage");
   const pendingMessage = consumeCommentFlashMessage();
 
   if (message && pendingMessage) {
@@ -277,16 +277,18 @@ function initCommentForm() {
 }
 
 function initSubscription() {
+  const form = document.getElementById("subscriptionForm");
   const subscribeButton = document.getElementById("subscribeButton");
-  if (!subscribeButton) {
+  if (!form || !subscribeButton) {
     return;
   }
 
   const nameInput = document.getElementById("name");
   const emailInput = document.getElementById("email");
-  const message = document.getElementById("formMessage");
+  const message = document.getElementById("subscriptionMessage");
 
-  subscribeButton.addEventListener("click", async () => {
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
     sendAnalyticsEvent({
       eventType: "subscribe_submit_attempt",
       targetType: "button",
@@ -365,7 +367,7 @@ function initSubscription() {
       }
     } finally {
       subscribeButton.disabled = false;
-      subscribeButton.textContent = "Enviar inscrição";
+      subscribeButton.textContent = "Fazer inscrição";
     }
   });
 }
