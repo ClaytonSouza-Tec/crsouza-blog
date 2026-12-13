@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Azure Arc: gerenciamento híbrido e multicloud | Clayton Rodrigues Souza</title>
+    <link rel="icon" type="image/png" href="imagens/icontinho.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  </head>
+  <body data-page="artigo">
+    <header class="site-header">
+      <div class="container header-top">
+        <h1>Clayton Rodrigues Souza</h1>
+        <p>Cloud Solutions Architect | DevOps | SRE | Technical Account Manager</p>
+      </div>
+      <div class="nav-wrapper">
+        <div class="container nav-bar">
+          <nav>
+            <a href="index.html">Início</a>
+            <a href="sobre.html">Sobre mim</a>
+            <a href="tinho.html">Sobre o Tinho</a>
+            <a href="eventos.html">Eventos</a>
+            <a href="dicas.html">Dicas</a>
+            <a href="timeline.html">Timeline</a>
+          </nav>
+          <div class="search-box">
+            <input type="search" id="globalSearch" placeholder="Buscar no blog" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container artigo-layout">
+      <div class="artigo-header">
+        <a href="index.html" class="artigo-voltar"><i class="fas fa-arrow-left"></i> Voltar ao início</a>
+        <div class="artigo-meta">
+          <span class="artigo-tag-source azure-source"><i class="fab fa-microsoft"></i> Azure</span>
+          <span class="artigo-data">12 dezembro, 2026</span>
+          <span class="artigo-leitura"><i class="fas fa-clock"></i> 7 min de leitura</span>
+        </div>
+        <h1>Azure Arc: gerenciamento híbrido e multicloud com o Azure</h1>
+        <p class="artigo-subtitulo">Entenda como estender recursos de gerenciamento, governança e serviços do Azure a ambientes locais, outras nuvens e cenários de borda.</p>
+      </div>
+
+      <img src="imagens/artigo/artigo-azure-arc-overview.avif" alt="Visão geral do Azure Arc conectando ambientes híbridos e multicloud" class="artigo-imagem" />
+
+      <div class="artigo-conteudo">
+        <h2>O que é o Azure Arc?</h2>
+        <p>O Azure Arc é uma ponte que estende a plataforma de gerenciamento do Azure para recursos que podem estar fora dos datacenters da Microsoft. Com ele, recursos compatíveis em ambientes locais, em outras nuvens e na borda podem ser projetados no Azure Resource Manager e administrados usando ferramentas e práticas familiares do Azure.</p>
+        <p>Isso não significa que a carga de trabalho seja migrada para o Azure. O Arc conecta o recurso ao plano de gerenciamento do Azure para habilitar capacidades selecionadas, enquanto o processamento e os dados continuam no ambiente onde o recurso está hospedado.</p>
+
+        <h2>O que pode ser conectado?</h2>
+        <p>O Azure Arc reúne diferentes capacidades para cenários híbridos. As opções disponíveis dependem do tipo de recurso, da região e dos requisitos do serviço:</p>
+        <ul>
+          <li><strong>Servidores habilitados para Azure Arc:</strong> servidores Windows e Linux fora do Azure podem ser representados como recursos do Azure para inventário, organização e gerenciamento compatível.</li>
+          <li><strong>Kubernetes habilitado para Azure Arc:</strong> clusters Kubernetes em ambientes compatíveis podem ser conectados para aplicar configurações, políticas e extensões de forma centralizada.</li>
+          <li><strong>Serviços de dados habilitados para Azure Arc:</strong> determinados serviços de dados podem ser executados em infraestrutura própria ou em outras nuvens, mantendo recursos de gerenciamento do Azure.</li>
+          <li><strong>Infraestrutura e serviços híbridos:</strong> recursos como máquinas virtuais e serviços de plataforma podem ser gerenciados em cenários compatíveis, incluindo soluções de infraestrutura habilitadas para Arc.</li>
+        </ul>
+
+        <h2>Como funciona o gerenciamento híbrido</h2>
+        <p>O fluxo varia conforme o recurso. Para servidores, por exemplo, um agente conecta a máquina ao Azure e cria uma representação correspondente no Azure Resource Manager. Essa representação permite aplicar capacidades habilitadas para Arc; ela não substitui o sistema operacional, o hipervisor ou as ferramentas que executam a carga de trabalho.</p>
+        <p>Depois da conexão, equipes podem organizar recursos com grupos e tags e, conforme o cenário, usar serviços do Azure para governança, segurança, monitoramento e configuração. Para clusters Kubernetes, agentes e extensões habilitam a conexão e os recursos específicos desse tipo de ambiente.</p>
+
+        <h2>Principais benefícios</h2>
+        <ul>
+          <li><strong>Visibilidade centralizada:</strong> reúna recursos distribuídos em um inventário acessível pelo Azure Resource Manager.</li>
+          <li><strong>Governança consistente:</strong> use recursos compatíveis, como Azure Policy, para acompanhar e aplicar padrões em ambientes conectados.</li>
+          <li><strong>Operação familiar:</strong> aproveite ferramentas do Azure para administrar recursos híbridos sem presumir que todos estejam hospedados na nuvem pública.</li>
+          <li><strong>Flexibilidade de implantação:</strong> mantenha cargas de trabalho onde requisitos de latência, residência de dados, conectividade ou estratégia de plataforma determinarem.</li>
+        </ul>
+
+        <h2>Quando considerar o Azure Arc?</h2>
+        <p>O Arc pode ser útil quando a organização precisa governar recursos distribuídos ou estender capacidades específicas do Azure sem mover imediatamente as cargas de trabalho. Alguns exemplos incluem:</p>
+        <ul>
+          <li>Padronizar inventário e políticas para servidores em vários datacenters e provedores de nuvem.</li>
+          <li>Aplicar práticas consistentes de configuração e governança em clusters Kubernetes distribuídos.</li>
+          <li>Adotar serviços compatíveis do Azure em locais com requisitos de baixa latência ou residência de dados.</li>
+          <li>Planejar uma estratégia híbrida em que parte dos sistemas permaneça fora do Azure por motivos técnicos ou de negócio.</li>
+        </ul>
+        <p>Nem todo recurso precisa ser conectado. Se as ferramentas atuais já atendem aos requisitos de operação, governança e conformidade, adicionar um novo plano de gerenciamento pode não trazer benefício suficiente.</p>
+
+        <h2>Pontos de atenção antes da adoção</h2>
+        <p>Uma implantação bem-sucedida começa com escopo, requisitos e responsabilidades claros. Antes de conectar recursos, considere:</p>
+        <ul>
+          <li><strong>Conectividade:</strong> verifique os requisitos de rede e comunicação do tipo de recurso e planeje como manter essa conexão disponível.</li>
+          <li><strong>Identidade e permissões:</strong> defina quem pode conectar, organizar e administrar recursos, aplicando o princípio do menor privilégio.</li>
+          <li><strong>Governança:</strong> estabeleça convenções de nomenclatura, grupos, tags, políticas e processos de mudança antes de ampliar o inventário.</li>
+          <li><strong>Custos e licenciamento:</strong> diferencie os recursos incluídos dos serviços adicionais que podem gerar cobrança e confira os detalhes aplicáveis ao seu cenário.</li>
+          <li><strong>Operação e suporte:</strong> determine quem mantém agentes, extensões, atualizações e monitoramento nos ambientes conectados.</li>
+          <li><strong>Validação técnica:</strong> confirme suporte, disponibilidade regional, requisitos e limites de cada capacidade antes de desenhar a arquitetura.</li>
+        </ul>
+
+        <h2>Conclusão</h2>
+        <p>O Azure Arc amplia o alcance do gerenciamento do Azure para ambientes híbridos, multicloud e de borda. Ele ajuda a criar uma visão mais consistente dos recursos e a aplicar capacidades de governança e operação quando elas são compatíveis com o cenário. O Arc não elimina as diferenças entre plataformas nem substitui o planejamento operacional: comece com um caso de uso específico, valide requisitos e custos e expanda somente quando os benefícios estiverem claros.</p>
+
+        <h2>Referências</h2>
+        <ul>
+          <li><a href="https://azure.microsoft.com/pt-br/products/azure-arc" target="_blank" rel="noopener noreferrer">Página oficial do Azure Arc</a></li>
+          <li><a href="https://learn.microsoft.com/pt-br/azure/azure-arc/overview" target="_blank" rel="noopener noreferrer">Documentação do Azure Arc</a></li>
+        </ul>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-icons">
+        <a href="https://www.linkedin.com/in/clayton-rodrigues-souza-5276b875/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+        <a href="https://learn.microsoft.com/pt-br/users/claytonrodriguessouza-7987/transcript/vnmmpfr9m6xo0mg" target="_blank" rel="noopener noreferrer" aria-label="Microsoft Learn"><i class="fab fa-microsoft"></i></a>
+        <a href="https://www.udemy.com/user/clayton-souza-4/" target="_blank" rel="noopener noreferrer" aria-label="Udemy"><i class="fas fa-graduation-cap"></i></a>
+        <a href="https://www.instagram.com/techtinhoofc?utm_source=qr&igsh=ZGpzMTl0cmg1eXRq" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.credly.com/users/clayton-souza" target="_blank" rel="noopener noreferrer" aria-label="Credly"><i class="fas fa-certificate"></i></a>
+        <a href="https://www.youtube.com/@TechTinhoOFC" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://github.com/ClaytonSouza-Tec" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+      </div>
+      <p class="footer-credit">Developed by CRSouza &copy; 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
